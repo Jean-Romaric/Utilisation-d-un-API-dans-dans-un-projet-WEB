@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'utilisation d'une API dans un site Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #030b06;
+  --surface: #060f09;
+  --card: #091410;
+  --green: #00ff88;
+  --green2: #00cc6a;
+  --green-dim: rgba(0,255,136,0.07);
+  --green-border: rgba(0,255,136,0.18);
+  --amber: #ffb830;
+  --blue: #4fc3f7;
+  --red: #ff5252;
+  --text: #d4f0de;
+  --muted: #4d7a5e;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Outfit', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* SCANLINES */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.06) 2px,
+    rgba(0,0,0,0.06) 4px
+  );
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* CUSTOM SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--green2); border-radius: 2px; }
+
+/* ===================== NAV ===================== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 3rem;
+  background: rgba(3,11,6,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--green-border);
+}
+
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--green);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+
+.nav-logo::before {
+  content: '>';
+  color: var(--green);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.nav-links { display: flex; gap: 1.8rem; list-style: none; }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--green); text-shadow: 0 0 12px var(--green); }
+
+/* ===================== HERO ===================== */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-start;
+  padding: 8rem 4rem 4rem;
+  position: relative; overflow: hidden;
+}
+
+/* Animated grid */
+.hero-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,136,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.05) 1px, transparent 1px);
+  background-size: 80px 80px;
+  animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+  from { background-position: 0 0; }
+  to { background-position: 80px 80px; }
+}
+
+/* Data particles */
+.particles {
+  position: absolute; inset: 0; pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: rgba(0,255,136,0.2);
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  from { transform: translateY(-20px); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 0.3; }
+  to { transform: translateY(100vh); opacity: 0; }
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--green);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 1rem;
+  animation: fadeIn 0.6s ease both;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.hero h1 {
+  font-family: var(--sans);
+  font-weight: 900;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.5rem;
+  animation: fadeIn 0.6s 0.1s ease both;
+}
+
+.hero h1 .line1 { display: block; color: var(--text); }
+.hero h1 .line2 {
+  display: block;
+  color: var(--green);
+  text-shadow: 0 0 40px rgba(0,255,136,0.4);
+  position: relative;
+}
+
+.hero h1 .line2::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green), transparent);
+}
+
+.hero-desc {
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  animation: fadeIn 0.6s 0.2s ease both;
+}
+
+.hero-stats {
+  display: flex; gap: 2.5rem;
+  animation: fadeIn 0.6s 0.3s ease both;
+}
+
+.stat {
+  display: flex; flex-direction: column; gap: 0.2rem;
+}
+.stat-num {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--green);
+  text-shadow: 0 0 20px rgba(0,255,136,0.5);
+}
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+/* Terminal hero element */
+.hero-terminal {
+  position: absolute;
+  right: 4rem; top: 50%;
+  transform: translateY(-50%);
+  width: 420px;
+  background: #05100a;
+  border: 1px solid var(--green-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,255,136,0.08), inset 0 0 60px rgba(0,0,0,0.5);
+  animation: fadeIn 0.8s 0.4s ease both;
+}
+
+.terminal-header {
+  background: rgba(0,255,136,0.06);
+  border-bottom: 1px solid var(--green-border);
+  padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+
+.t-dot { width: 10px; height: 10px; border-radius: 50%; }
+.t-red { background: #ff5252; } .t-yellow { background: #ffb830; } .t-green { background: #00ff88; }
+.t-title { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-left: 0.5rem; }
+
+.terminal-body {
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 2;
+  min-height: 260px;
+}
+
+.t-line { display: flex; gap: 0.5rem; align-items: flex-start; }
+.t-prompt { color: var(--green); flex-shrink: 0; }
+.t-cmd { color: var(--text); }
+.t-out { color: var(--muted); padding-left: 1.2rem; }
+.t-key { color: var(--amber); }
+.t-val { color: var(--blue); }
+.t-str { color: #a8ff78; }
+.t-num { color: var(--amber); }
+.t-cursor {
+  display: inline-block; width: 8px; height: 14px;
+  background: var(--green); vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===================== SECTIONS ===================== */
+.section-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+}
+
+.section-alt {
+  background: var(--surface);
+  border-top: 1px solid var(--green-border);
+  border-bottom: 1px solid var(--green-border);
+}
+.section-alt .section-wrap { max-width: 1200px; }
+
+.sec-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 0.8rem;
+  display: flex; align-items: center; gap: 0.7rem;
+}
+.sec-label::before { content: '//'; opacity: 0.5; }
+
+.sec-title {
+  font-family: var(--sans);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.2rem;
+}
+
+.sec-text {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.85;
+  max-width: 640px;
+  font-weight: 300;
+}
+
+/* ===================== API DIAGRAM ===================== */
+.api-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: 3.5rem;
+  flex-wrap: wrap;
+}
+
+.dia-box {
+  background: var(--card);
+  border: 1px solid var(--green-border);
+  border-radius: 12px;
+  padding: 1.8rem 2rem;
+  text-align: center;
+  min-width: 160px;
+  position: relative;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.dia-box:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 30px rgba(0,255,136,0.1);
+}
+
+.dia-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+
+.dia-box h4 {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--green);
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.05em;
+}
+
+.dia-box p { font-size: 0.78rem; color: var(--muted); }
+
+.dia-arrow {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 0.3rem;
+  padding: 0 1rem;
+}
+
+.arrow-line {
+  width: 60px; height: 2px;
+  position: relative;
+  background: linear-gradient(90deg, var(--green), transparent);
+}
+
+.arrow-line::after {
+  content: '▶';
+  position: absolute;
+  right: -10px; top: -7px;
+  font-size: 0.7rem;
+  color: var(--green);
+}
+
+.arrow-line.reverse {
+  background: linear-gradient(270deg, var(--green2), transparent);
+}
+
+.arrow-line.reverse::after { display: none; }
+.arrow-line.reverse::before {
+  content: '◀';
+  position: absolute;
+  left: -10px; top: -7px;
+  font-size: 0.7rem;
+  color: var(--green2);
+}
+
+.arrow-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.dia-json {
+  background: #050f09;
+  border: 1px solid rgba(79,195,247,0.2);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-align: left;
+  color: var(--muted);
+  margin-top: 1rem;
+  line-height: 1.8;
+  min-width: 180px;
+}
+
+/* ===================== AVANTAGES ===================== */
+.avantages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1px;
+  margin-top: 3rem;
+  border: 1px solid var(--green-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.av-card {
+  background: var(--card);
+  padding: 2rem;
+  transition: background 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.av-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 0;
+  background: var(--green);
+  transition: height 0.4s ease;
+}
+
+.av-card:hover { background: #0d1f14; }
+.av-card:hover::before { height: 100%; }
+
+.av-card-num {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--green);
+  letter-spacing: 0.1em;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.av-card-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+
+.av-card h3 {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.av-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+/* ===================== HOW IT WORKS ===================== */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 3rem;
+  position: relative;
+}
+
+.steps::before {
+  content: '';
+  position: absolute;
+  left: 24px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--green), transparent);
+}
+
+.step {
+  display: flex; gap: 2rem;
+  align-items: flex-start;
+  padding: 2rem 0;
+  border-bottom: 1px solid rgba(0,255,136,0.06);
+  position: relative;
+}
+
+.step:last-child { border-bottom: none; }
+
+.step-num {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--green);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 20px rgba(0,255,136,0.15);
+}
+
+.step-content h3 {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
+
+.step-content p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+.step-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--amber);
+  background: rgba(255,184,48,0.1);
+  border: 1px solid rgba(255,184,48,0.2);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+}
+
+/* ===================== CODE BLOCK ===================== */
+.code-section-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 3rem;
+  align-items: start;
+}
+
+.code-editor {
+  background: #030a05;
+  border: 1px solid var(--green-border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.5);
+}
+
+.editor-header {
+  background: rgba(0,255,136,0.05);
+  border-bottom: 1px solid var(--green-border);
+  padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+
+.editor-tabs {
+  display: flex; gap: 0;
+  margin-left: auto;
+}
+
+.editor-tab {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 0.3rem 0.8rem;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.editor-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+.editor-body {
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 2;
+  counter-reset: line;
+}
+
+.code-line {
+  display: flex; gap: 1.5rem;
+  counter-increment: line;
+}
+
+.code-line::before {
+  content: counter(line);
+  color: rgba(0,255,136,0.15);
+  min-width: 1.5rem;
+  text-align: right;
+  user-select: none;
+  font-size: 0.7rem;
+}
+
+.c-kw { color: #ff79c6; }
+.c-fn { color: var(--green); }
+.c-str { color: var(--amber); }
+.c-val { color: var(--blue); }
+.c-cm { color: var(--muted); font-style: italic; }
+.c-var { color: #a8ff78; }
+.c-op { color: var(--text); }
+
+/* Result panel */
+.result-panel {
+  background: #030a05;
+  border: 1px solid rgba(79,195,247,0.2);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.result-header {
+  background: rgba(79,195,247,0.06);
+  border-bottom: 1px solid rgba(79,195,247,0.15);
+  padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+
+.result-title {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--blue);
+  letter-spacing: 0.1em;
+}
+
+.result-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 2s ease infinite;
+  margin-left: auto;
+}
+
+.result-body {
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.9;
+}
+
+/* ===================== USE CASES ===================== */
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.case-card {
+  background: var(--card);
+  border: 1px solid var(--green-border);
+  border-radius: 14px;
+  padding: 1.8rem;
+  display: flex; gap: 1.2rem;
+  align-items: flex-start;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  cursor: default;
+}
+
+.case-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--green);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0,255,136,0.06);
+}
+
+.case-icon {
+  font-size: 2rem;
+  width: 52px; height: 52px;
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.case-card h3 {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.case-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+.case-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--green);
+  background: var(--green-dim);
+  border: 1px solid var(--green-border);
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  margin-top: 0.5rem;
+}
+
+/* ===================== CONCLUSION ===================== */
+.conclusion-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.conclusion-quote {
+  font-family: var(--sans);
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  position: relative;
+  padding-left: 2rem;
+  border-left: 3px solid var(--green);
+}
+
+.conclusion-quote::before {
+  content: '"';
+  position: absolute;
+  left: -0.5rem; top: -1rem;
+  font-size: 4rem;
+  color: rgba(0,255,136,0.15);
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+
+.conclusion-points {
+  display: flex; flex-direction: column; gap: 1rem;
+}
+
+.conc-point {
+  display: flex; gap: 1rem; align-items: flex-start;
+  padding: 1rem 1.2rem;
+  background: var(--card);
+  border: 1px solid var(--green-border);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  transition: border-color 0.3s;
+}
+
+.conc-point:hover { border-color: var(--green); }
+.conc-arrow { color: var(--green); font-family: var(--mono); flex-shrink: 0; }
+
+/* ===================== FOOTER ===================== */
+footer {
+  border-top: 1px solid var(--green-border);
+  padding: 2rem 3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.footer-status {
+  display: flex; align-items: center; gap: 0.5rem;
+  color: var(--green);
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 2s ease infinite;
+}
+
+/* ===================== SCROLL REVEAL ===================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 900px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  .hero { padding: 6rem 1.5rem 3rem; }
+  .hero-terminal { display: none; }
+  .hero h1 { font-size: 3rem; }
+  .code-section-inner,
+  .conclusion-inner { grid-template-columns: 1fr; }
+  .api-diagram { gap: 0.5rem; }
+  .dia-arrow { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">api_presentation.js</div>
+  <ul class="nav-links">
+    <li><a href="#intro">Intro</a></li>
+    <li><a href="#definition">API</a></li>
+    <li><a href="#avantages">Avantages</a></li>
+    <li><a href="#fonctionnement">Fonctionnement</a></li>
+    <li><a href="#code">Code</a></li>
+    <li><a href="#usecases">Exemples</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="intro">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-eyebrow">Présentation Web — API</div>
+  <h1>
+    <span class="line1">L'utilisation</span>
+    <span class="line2">d'une API</span>
+    dans un site web
+  </h1>
+  <p class="hero-desc">Comment les sites modernes communiquent avec des serveurs externes pour obtenir des données en temps réel et offrir des expériences dynamiques.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">GET</span>
+      <span class="stat-label">Méthode HTTP</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">JSON</span>
+      <span class="stat-label">Format de données</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">200</span>
+      <span class="stat-label">Status OK</span>
+    </div>
+  </div>
+
+  <!-- Terminal -->
+  <div class="hero-terminal">
+    <div class="terminal-header">
+      <div class="t-dot t-red"></div>
+      <div class="t-dot t-yellow"></div>
+      <div class="t-dot t-green"></div>
+      <span class="t-title">terminal — node v18.0</span>
+    </div>
+    <div class="terminal-body">
+      <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> fetch('<span style="color:#a8ff78">https://api.weather.com</span>')</span></div>
+      <div class="t-line"><span class="t-out">↳ Envoi de la requête...</span></div>
+      <div class="t-line"><span class="t-out">↳ Réponse reçue: <span style="color:#00ff88">200 OK</span></span></div>
+      <br>
+      <div class="t-line"><span class="t-prompt">{</span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">"city"</span>: <span class="t-str">"Paris"</span>,</span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">"temp"</span>: <span class="t-num">22</span>,</span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">"weather"</span>: <span class="t-str">"Ensoleillé"</span>,</span></div>
+      <div class="t-line"><span class="t-out"><span class="t-key">"humidity"</span>: <span class="t-num">58</span></span></div>
+      <div class="t-line"><span class="t-prompt">}</span></div>
+      <br>
+      <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd"> <span class="t-cursor"></span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEFINITION -->
+<div id="definition">
+<div class="section-wrap">
+  <div class="reveal">
+    <div class="sec-label">01 — Définition</div>
+    <h2 class="sec-title">C'est quoi une API ?</h2>
+    <p class="sec-text">Une <strong style="color:var(--green)">API</strong> (Application Programming Interface) est un système qui permet à deux programmes de communiquer entre eux. Ton site demande des données, un serveur répond. C'est aussi simple que ça.</p>
+  </div>
+
+  <div class="api-diagram reveal">
+    <div class="dia-box">
+      <div class="dia-icon">🌐</div>
+      <h4>TON SITE WEB</h4>
+      <p>Le client<br>(navigateur)</p>
+    </div>
+
+    <div class="dia-arrow">
+      <span class="arrow-label">REQUÊTE</span>
+      <div class="arrow-line"></div>
+      <div class="arrow-line reverse"></div>
+      <span class="arrow-label">RÉPONSE</span>
+    </div>
+
+    <div class="dia-box">
+      <div class="dia-icon">⚡</div>
+      <h4>L'API</h4>
+      <p>L'interface<br>de communication</p>
+      <div class="dia-json">
+        <span style="color:var(--muted)">GET </span><span style="color:#a8ff78">/data</span><br>
+        <span style="color:var(--muted)">Authorization: token</span>
+      </div>
+    </div>
+
+    <div class="dia-arrow">
+      <span class="arrow-label">TRAITEMENT</span>
+      <div class="arrow-line"></div>
+      <div class="arrow-line reverse"></div>
+      <span class="arrow-label">JSON</span>
+    </div>
+
+    <div class="dia-box">
+      <div class="dia-icon">🗄️</div>
+      <h4>LE SERVEUR</h4>
+      <p>Base de données<br>et logique</p>
+      <div class="dia-json">
+        <span style="color:var(--amber)">"status"</span>: <span style="color:var(--blue)">200</span>,<br>
+        <span style="color:var(--amber)">"data"</span>: [...]
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:2.5rem; padding:1.5rem 2rem; background:var(--green-dim); border:1px solid var(--green-border); border-radius:12px; display:flex; gap:1rem; align-items:flex-start;" class="reveal">
+    <span style="font-size:1.5rem">☁️</span>
+    <div>
+      <strong style="font-size:0.95rem">Exemple concret :</strong>
+      <p style="color:var(--muted); font-size:0.9rem; margin-top:0.3rem;">Un site météo <strong style="color:var(--text)">ne stocke pas</strong> la météo lui-même. Il envoie une requête à une API météo (ex: OpenWeatherMap), qui lui répond avec les données actuelles. Sans API, le site serait statique et inutile.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- AVANTAGES -->
+<div class="section-alt" id="avantages">
+<div class="section-wrap">
+  <div class="reveal">
+    <div class="sec-label">02 — Avantages</div>
+    <h2 class="sec-title">Pourquoi utiliser une API ?</h2>
+    <p class="sec-text">Les APIs transforment un site statique en application dynamique et intelligente, connectée au monde.</p>
+  </div>
+  <div class="avantages-grid reveal">
+    <div class="av-card">
+      <div class="av-card-num">[ 01 ]</div>
+      <div class="av-card-icon">⚡</div>
+      <h3>Données en temps réel</h3>
+      <p>Les données sont toujours fraîches et à jour. Cours boursiers, météo, résultats sportifs — tout se met à jour automatiquement.</p>
+    </div>
+    <div class="av-card">
+      <div class="av-card-num">[ 02 ]</div>
+      <div class="av-card-icon">💾</div>
+      <h3>Moins de stockage</h3>
+      <p>Pas besoin de stocker des tonnes d'infos sur ton propre serveur. Tu délègues la gestion des données à un service spécialisé.</p>
+    </div>
+    <div class="av-card">
+      <div class="av-card-num">[ 03 ]</div>
+      <div class="av-card-icon">🧠</div>
+      <h3>Site plus intelligent</h3>
+      <p>Intégre de l'IA, des cartes, des paiements, des réseaux sociaux... Une API connecte ton site aux meilleurs services du monde.</p>
+    </div>
+    <div class="av-card">
+      <div class="av-card-num">[ 04 ]</div>
+      <div class="av-card-icon">🚀</div>
+      <h3>Développement rapide</h3>
+      <p>Pas besoin de tout coder soi-même. Une API Google Maps te donne une carte interactive en 10 lignes de code.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FONCTIONNEMENT -->
+<div id="fonctionnement">
+<div class="section-wrap">
+  <div class="reveal">
+    <div class="sec-label">03 — Fonctionnement</div>
+    <h2 class="sec-title">Comment ça fonctionne ?</h2>
+    <p class="sec-text">Chaque appel API suit le même processus : une requête part du navigateur, traverse internet, est traitée par un serveur, et une réponse revient en JSON.</p>
+  </div>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Le navigateur envoie une requête HTTP</h3>
+        <p>JavaScript utilise <code style="color:var(--green); background:var(--green-dim); padding:0.1rem 0.4rem; border-radius:4px;">fetch()</code> pour envoyer une requête vers l'URL de l'API. Cette requête contient une méthode (GET, POST...) et parfois des paramètres ou une clé d'authentification.</p>
+        <span class="step-tag">GET https://api.example.com/data?city=Paris</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Le serveur traite la requête</h3>
+        <p>Le serveur reçoit la demande, vérifie les droits d'accès (token / clé API), interroge sa base de données et prépare la réponse. Des outils comme <strong>Postman</strong> permettent de tester les APIs sans écrire de code.</p>
+        <span class="step-tag">⚙️ Traitement côté serveur</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Le serveur renvoie une réponse JSON</h3>
+        <p>Le serveur répond avec un <strong>statut HTTP</strong> (200 = succès, 404 = non trouvé, 500 = erreur serveur) et des données au format JSON — un format léger et lisible par JavaScript.</p>
+        <span class="step-tag">200 OK — { "data": [...] }</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>Le site affiche les données</h3>
+        <p>JavaScript reçoit le JSON, le parse, et met à jour le DOM pour afficher les données à l'utilisateur. Tout ça en quelques millisecondes, sans recharger la page.</p>
+        <span class="step-tag">🎉 Affichage dynamique</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CODE -->
+<div class="section-alt" id="code">
+<div class="section-wrap">
+  <div class="reveal">
+    <div class="sec-label">04 — Exemple de code</div>
+    <h2 class="sec-title">fetch() en JavaScript</h2>
+    <p class="sec-text">Voici comment appeler une API météo en quelques lignes avec la fonction native <code style="color:var(--green)">fetch()</code> de JavaScript.</p>
+  </div>
+  <div class="code-section-inner reveal">
+    <div class="code-editor">
+      <div class="editor-header">
+        <div class="t-dot t-red"></div>
+        <div class="t-dot t-yellow"></div>
+        <div class="t-dot t-green"></div>
+        <div class="editor-tabs">
+          <div class="editor-tab active">meteo.js</div>
+          <div class="editor-tab">index.html</div>
+        </div>
+      </div>
+      <div class="editor-body">
+        <div class="code-line"><span class="c-cm">// Clé API et URL de base</span></div>
+        <div class="code-line"><span class="c-kw">const</span> <span class="c-var">API_KEY</span> <span class="c-op">=</span> <span class="c-str">"votre_cle_api"</span><span class="c-op">;</span></div>
+        <div class="code-line"><span class="c-kw">const</span> <span class="c-var">VILLE</span> <span class="c-op">=</span> <span class="c-str">"Paris"</span><span class="c-op">;</span></div>
+        <div class="code-line"></div>
+        <div class="code-line"><span class="c-cm">// Fonction pour récupérer la météo</span></div>
+        <div class="code-line"><span class="c-kw">async function</span> <span class="c-fn">getMeteo</span><span class="c-op">() {</span></div>
+        <div class="code-line">&nbsp;&nbsp;<span class="c-kw">const</span> <span class="c-var">url</span> <span class="c-op">=</span> <span class="c-str">`https://api.weather.com/</span></div>
+        <div class="code-line"><span class="c-str">&nbsp;&nbsp;&nbsp;&nbsp;v1/city/<span style="color:var(--amber)">${VILLE}</span>?key=<span style="color:var(--amber)">${API_KEY}</span>`</span><span class="c-op">;</span></div>
+        <div class="code-line"></div>
+        <div class="code-line">&nbsp;&nbsp;<span class="c-kw">const</span> <span class="c-var">reponse</span> <span class="c-op">=</span> <span class="c-kw">await</span> <span class="c-fn">fetch</span><span class="c-op">(</span><span class="c-var">url</span><span class="c-op">);</span></div>
+        <div class="code-line">&nbsp;&nbsp;<span class="c-kw">const</span> <span class="c-var">donnees</span> <span class="c-op">=</span> <span class="c-kw">await</span> <span class="c-var">reponse</span><span class="c-op">.</span><span class="c-fn">json</span><span class="c-op">();</span></div>
+        <div class="code-line"></div>
+        <div class="code-line">&nbsp;&nbsp;<span class="c-cm">// Afficher dans la page</span></div>
+        <div class="code-line">&nbsp;&nbsp;<span class="c-var">document</span><span class="c-op">.</span><span class="c-fn">getElementById</span><span class="c-op">(</span><span class="c-str">'temperature'</span><span class="c-op">)</span></div>
+        <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-op">.</span><span class="c-var">textContent</span> <span class="c-op">=</span> <span class="c-var">donnees</span><span class="c-op">.</span><span class="c-var">temp</span> <span class="c-op">+</span> <span class="c-str">"°C"</span><span class="c-op">;</span></div>
+        <div class="code-line"><span class="c-op">}</span></div>
+        <div class="code-line"></div>
+        <div class="code-line"><span class="c-fn">getMeteo</span><span class="c-op">();</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="result-panel">
+        <div class="result-header">
+          <span class="result-title">RÉSULTAT — RÉPONSE JSON</span>
+          <div class="result-dot"></div>
+        </div>
+        <div class="result-body">
+          <div style="color:var(--muted); margin-bottom:0.5rem; font-size:0.7rem;">HTTP/1.1 <span style="color:var(--green)">200 OK</span> — 142ms</div>
+          <br>
+          <div><span style="color:var(--muted)">{</span></div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"city"</span>: <span style="color:#a8ff78">"Paris"</span>,</div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"country"</span>: <span style="color:#a8ff78">"FR"</span>,</div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"temp"</span>: <span style="color:var(--blue)">22</span>,</div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"feels_like"</span>: <span style="color:var(--blue)">21</span>,</div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"weather"</span>: <span style="color:#a8ff78">"Ensoleillé"</span>,</div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"humidity"</span>: <span style="color:var(--blue)">58</span>,</div>
+          <div>&nbsp;&nbsp;<span style="color:var(--amber)">"wind_speed"</span>: <span style="color:var(--blue)">12</span></div>
+          <div><span style="color:var(--muted)">}</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.2rem; padding:1.2rem 1.5rem; background:rgba(255,184,48,0.06); border:1px solid rgba(255,184,48,0.2); border-radius:10px;">
+        <div style="font-family:var(--mono); font-size:0.65rem; color:var(--amber); letter-spacing:0.1em; margin-bottom:0.5rem;">// OUTIL DE TEST</div>
+        <p style="font-size:0.85rem; color:var(--muted); line-height:1.6;">💡 <strong style="color:var(--text)">Postman</strong> est un outil qui permet de tester des APIs sans écrire de code : tu entres une URL et tu vois la réponse JSON immédiatement.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- USE CASES -->
+<div id="usecases">
+<div class="section-wrap">
+  <div class="reveal">
+    <div class="sec-label">05 — Exemples concrets</div>
+    <h2 class="sec-title">APIs partout autour de nous</h2>
+    <p class="sec-text">Chaque fois que tu utilises une app moderne, une API tourne en arrière-plan. Voici les cas d'usage les plus courants.</p>
+  </div>
+  <div class="cases-grid reveal">
+    <div class="case-card">
+      <div class="case-icon">🌤️</div>
+      <div>
+        <h3>Météo en ligne</h3>
+        <p>OpenWeatherMap, Météo France... Les sites météo récupèrent les températures, prévisions et alertes via API.</p>
+        <span class="case-tag">OpenWeatherMap API</span>
+      </div>
+    </div>
+    <div class="case-card">
+      <div class="case-icon">🔐</div>
+      <div>
+        <h3>Authentification</h3>
+        <p>"Se connecter avec Google/Facebook" utilise l'API OAuth pour vérifier ton identité sans stocker ton mot de passe.</p>
+        <span class="case-tag">Google Auth API</span>
+      </div>
+    </div>
+    <div class="case-card">
+      <div class="case-icon">🗺️</div>
+      <div>
+        <h3>Cartes interactives</h3>
+        <p>Google Maps, Leaflet... Afficher une carte, calculer un itinéraire, trouver des adresses — tout par API.</p>
+        <span class="case-tag">Google Maps API</span>
+      </div>
+    </div>
+    <div class="case-card">
+      <div class="case-icon">📱</div>
+      <div>
+        <h3>Réseaux sociaux</h3>
+        <p>Intégrer un flux Instagram, partager sur Twitter, afficher des likes... chaque action passe par une API sociale.</p>
+        <span class="case-tag">Instagram / X API</span>
+      </div>
+    </div>
+    <div class="case-card">
+      <div class="case-icon">💳</div>
+      <div>
+        <h3>Paiement en ligne</h3>
+        <p>Stripe, PayPal, Mollie... Le traitement des paiements est entièrement délégué à des APIs sécurisées et certifiées.</p>
+        <span class="case-tag">Stripe API</span>
+      </div>
+    </div>
+    <div class="case-card">
+      <div class="case-icon">🤖</div>
+      <div>
+        <h3>Intelligence Artificielle</h3>
+        <p>Intégrer ChatGPT, Gemini ou d'autres IA dans ton site se fait via API — tu envoies une question, tu reçois une réponse.</p>
+        <span class="case-tag">OpenAI API</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CONCLUSION -->
+<div class="section-alt" id="conclusion">
+<div class="section-wrap">
+  <div class="reveal">
+    <div class="sec-label">06 — Conclusion</div>
+    <h2 class="sec-title">Le nerf du web moderne</h2>
+  </div>
+  <div class="conclusion-inner reveal">
+    <div class="conclusion-quote">
+      L'API est le cœur battant du développement web moderne. Sans elle, nos sites seraient aveugles, muets et isolés.
+    </div>
+    <div class="conclusion-points">
+      <div class="conc-point">
+        <span class="conc-arrow">→</span>
+        <span>L'API est <strong>essentielle</strong> dans le développement web moderne.</span>
+      </div>
+      <div class="conc-point">
+        <span class="conc-arrow">→</span>
+        <span>Elle permet aux sites d'être <strong>dynamiques</strong> et <strong>interactifs</strong>.</span>
+      </div>
+      <div class="conc-point">
+        <span class="conc-arrow">→</span>
+        <span>Elle connecte ton site aux <strong>meilleurs services</strong> existants.</span>
+      </div>
+      <div class="conc-point">
+        <span class="conc-arrow">→</span>
+        <span>Elle accélère le <strong>développement</strong> en évitant de tout recoder.</span>
+      </div>
+      <div class="conc-point">
+        <span class="conc-arrow">→</span>
+        <span>Maîtriser les APIs, c'est maîtriser le <strong>web d'aujourd'hui</strong>.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>
+  <span>L'utilisation d'une API dans un site Web — Présentation</span>
+  <div class="footer-status">
+    <div class="status-dot"></div>
+    <span>200 OK — Présentation chargée</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  revealEls.forEach(el => obs.observe(el));
+
+  // Generate falling data particles
+  const container = document.getElementById('particles');
+  const chars = ['0','1','GET','POST','JSON','API','{','}','[]','200','</>','//'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = chars[Math.floor(Math.random() * chars.length)];
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (6 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>
